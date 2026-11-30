@@ -350,9 +350,11 @@ mod tests {
         repo(&base.join("web"), "a@b.c");
         std::fs::create_dir_all(base.join("notes")).unwrap();
 
-        let mut inside = repos_in(&base);
+        // macOS keeps temp folders behind a symlink; git may answer either path.
+        let real = |p: PathBuf| p.canonicalize().unwrap();
+        let mut inside: Vec<_> = repos_in(&base).into_iter().map(real).collect();
         inside.sort();
-        assert_eq!(inside, vec![base.join("api"), base.join("web")]);
+        assert_eq!(inside, vec![real(base.join("api")), real(base.join("web"))]);
 
         let deep = base.join("api").join("src");
         std::fs::create_dir_all(&deep).unwrap();
