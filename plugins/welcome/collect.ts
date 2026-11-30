@@ -208,10 +208,11 @@ export async function collect(place: Place | null): Promise<Welcome> {
   const day = lastWorkday();
   const start = day.getTime();
   const end = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1).getTime();
+  const { jiraSite, jiraEmail } = useStore.getState().integrations;
   const [work, gh, jira, w, t] = await Promise.all([
     settle(invoke<{ repos: RepoCommits[]; sessions: DaySession[] }>("welcome_day", { startMs: start, endMs: end, folders: workFolders() })),
     settle(github(ymd(day))),
-    invoke<Jira | null>("welcome_jira", { day: ymd(day), next: ymd(new Date(end)) }).then(
+    invoke<Jira | null>("welcome_jira", { day: ymd(day), next: ymd(new Date(end)), site: jiraSite, email: jiraEmail }).then(
       (value) => (value ? { value } : null),
       (err) => ({ error: errorText(err) }),
     ),

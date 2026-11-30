@@ -24,6 +24,10 @@ fn stored(service: &str) -> Option<String> {
         .filter(|t| !t.trim().is_empty())
 }
 
+pub(crate) fn has_secret(service: &str) -> bool {
+    stored(service).is_some()
+}
+
 /// GitHub falls back to the token of a logged-in `gh`.
 fn github_token() -> Option<String> {
     stored("github").or_else(|| {
@@ -78,7 +82,7 @@ fn agent() -> ureq::Agent {
 }
 
 /// The base URL and Authorization header for a service.
-fn target(
+pub(crate) fn target(
     service: &str,
     jira_site: Option<&str>,
     jira_email: Option<&str>,

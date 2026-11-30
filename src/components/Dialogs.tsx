@@ -745,7 +745,7 @@ function IntegrationsTab() {
     <>
       <p className="hint">
         Os tokens ficam no cofre do sistema (Keychain, Gerenciador de Credenciais do Windows ou Secret Service no Linux) e só são
-        usados para ler o serviço quando um fluxo olha se há algo novo.
+        usados para falar com o serviço: os fluxos olham se há algo novo, o Bom dia lê suas tarefas e o plugin Jira lê e edita issues.
       </p>
       <Block title="GitHub">
         <Row
