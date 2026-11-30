@@ -42,7 +42,7 @@ export async function checkConnections(): Promise<void> {
   const checks = invoke<Check[]>("connections_check").then((list) => {
     useConnections.setState({ checks: list });
     // Codex and OpenCode are offered as choices only while they work.
-    useStore.getState().setAgentsFound(list.filter((c) => c.ok && (c.id === "codex" || c.id === "opencode")).map((c) => c.id as Provider));
+    useStore.getState().setAgentsFound(list.filter((c) => c.ok && (c.id === "codex" || c.id === "opencode" || c.id === "antigravity")).map((c) => c.id as Provider));
   });
   await Promise.allSettled([mcp, checks]);
   useConnections.setState({ checking: false });

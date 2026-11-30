@@ -1,0 +1,86 @@
+/* The rail panel. */
+.jira-side { display: flex; flex-direction: column; gap: 8px; min-height: 0; font-size: 12px; }
+.jira-side .pad { padding: 0 4px; margin: 0; }
+.jira-filters { display: flex; flex-direction: column; gap: 6px; }
+.jira-select {
+  max-width: 100%; background: var(--panel); color: var(--fg); border: 1px solid var(--border);
+  border-radius: 5px; padding: 4px 6px; font: inherit; font-size: 12px;
+}
+.jira-search { width: 100%; }
+.jira-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.jira-list.busy { opacity: .6; }
+.jira-item {
+  display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 7px 8px;
+  background: none; color: var(--fg); border: 1px solid var(--border); border-radius: 6px; cursor: pointer; font: inherit;
+}
+.jira-item:hover:not(:disabled) { background: var(--panel-2); }
+.jira-item:disabled { cursor: default; }
+.jira-item.on { border-color: var(--accent); }
+.jira-item-top { display: flex; align-items: center; gap: 6px; }
+.jira-item-key { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.jira-item-summary { line-height: 1.35; }
+.jira-chip {
+  margin-left: auto; padding: 1px 6px; border-radius: 9px; font-size: 10px; white-space: nowrap;
+  border: 1px solid var(--border); color: var(--muted);
+}
+.jira-chip.cat-indeterminate { border-color: var(--accent); color: var(--accent); }
+.jira-chip.cat-done { opacity: .7; }
+
+/* The issue in place of a tab's terminal. */
+.jira-view {
+  position: absolute; z-index: 40; display: flex; flex-direction: column; outline: none;
+  background: var(--bg); color: var(--fg); font-size: 13px;
+}
+.jira-head {
+  display: flex; align-items: center; gap: 8px; padding: 8px 12px; flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+.jira-key {
+  background: none; border: none; padding: 0; cursor: pointer; color: var(--accent);
+  font-family: var(--font-mono); font-size: 12px;
+}
+.jira-title { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jira-banner { margin: 0; padding: 8px 12px; color: var(--muted); }
+.jira-banner.error { color: var(--danger); }
+.jira-scroll { flex: 1; min-height: 0; overflow: auto; padding: 12px 16px 24px; display: flex; flex-direction: column; gap: 12px; }
+.jira-meta { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.jira-meta label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--muted); }
+.jira-meta .ghost { width: auto; padding: 4px 8px; font-size: 12px; }
+.jira-row { display: flex; align-items: center; gap: 8px; }
+.jira-row .primary, .jira-row .ghost { width: auto; }
+.jira-spacer { flex: 1; }
+.jira-section h3 { margin: 4px 0 8px; font-size: 13px; }
+.jira-adf { line-height: 1.5; overflow-wrap: anywhere; }
+.jira-adf p { margin: 0 0 8px; }
+.jira-adf pre { background: var(--panel); padding: 8px; border-radius: 5px; overflow: auto; font-size: 12px; }
+.jira-adf code { font-family: var(--font-mono); font-size: 12px; }
+.jira-adf blockquote { margin: 0 0 8px; padding-left: 10px; border-left: 3px solid var(--border); color: var(--muted); }
+.jira-adf a { color: var(--accent); }
+.jira-adf-panel { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; margin-bottom: 8px; }
+.jira-mention { color: var(--accent); }
+.jira-table { border-collapse: collapse; margin-bottom: 8px; }
+.jira-table :is(td, th) { border: 1px solid var(--border); padding: 4px 6px; vertical-align: top; }
+.jira-comments { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.jira-comments li { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; }
+.jira-comments .jira-adf p:last-child { margin-bottom: 0; }
+.jira-comment-box { display: flex; flex-direction: column; gap: 6px; }
+.jira-comment-box textarea {
+  width: 100%; resize: vertical; background: var(--panel); color: var(--fg);
+  border: 1px solid var(--border); border-radius: 5px; padding: 6px 8px; font: inherit;
+}
+.jira-work { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.jira-work li { display: flex; align-items: center; gap: 8px; }
+.jira-work .ghost { width: auto; padding: 3px 8px; font-size: 11px; }
+.jira-picker { position: relative; }
+.jira-pop {
+  position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; width: 240px; padding: 6px;
+  background: var(--panel); border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.25);
+}
+.jira-pop input { width: 100%; margin-bottom: 4px; }
+.jira-pop ul { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; }
+.jira-pop-item {
+  display: block; width: 100%; text-align: left; padding: 5px 6px; background: none; border: none;
+  border-radius: 4px; color: var(--fg); font: inherit; font-size: 12px; cursor: pointer;
+}
+.jira-pop-item:hover { background: var(--panel-2); }
+.jira-agents { display: flex; gap: 14px; }

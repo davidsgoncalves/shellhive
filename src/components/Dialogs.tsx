@@ -14,7 +14,7 @@ import { openPluginCreator } from "../lib/pluginCreator";
 import { ConnectionsTab } from "./WorkSettings";
 import { createTopic, topicByName } from "../lib/topics";
 import { checkConnections, useConnections } from "../lib/connections";
-import { agentOfKind, useAvailableAgents } from "../lib/availability";
+import { agentOfKind, useTabAgents } from "../lib/availability";
 import { DEFAULT_FONT_SIZE, THEMES, type ThemeId } from "../lib/theme";
 import { Modal } from "./Modal";
 import { browseFolder, FolderList, useRecentFolders } from "./FolderFields";
@@ -745,7 +745,7 @@ function IntegrationsTab() {
     <>
       <p className="hint">
         Os tokens ficam no cofre do sistema (Keychain, Gerenciador de Credenciais do Windows ou Secret Service no Linux) e só são
-        usados para ler o serviço quando um fluxo olha se há algo novo.
+        usados para falar com o serviço: os fluxos olham se há algo novo, o Bom dia lê suas tarefas e o plugin Jira lê e edita issues.
       </p>
       <Block title="GitHub">
         <Row
@@ -932,7 +932,7 @@ function GroupLaunchDialog({ groupId, onClose }: { groupId: string; onClose: () 
   const { groups, setGroupLaunch } = useStore();
   const group = groups.find((g) => g.id === groupId);
   const [openAs, setOpenAs] = useState<SessionKind>(group?.launch?.open ?? "terminal");
-  const agents = useAvailableAgents();
+  const agents = useTabAgents();
   const kinds = SESSION_KINDS.filter(([kind]) => kind === openAs || !agentOfKind(kind) || agents.includes(agentOfKind(kind)!));
   const [model, setModel] = useState(group?.launch?.model ?? "");
   const [mode, setMode] = useState(group?.launch?.permissionMode ?? "");

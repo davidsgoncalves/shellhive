@@ -17,7 +17,7 @@ export function tabPatchFor(tab: Tab, e: HookEvent): Partial<Tab> | null {
   const base: Partial<Tab> = { lastEventAt: e.received_at };
   // Another agent (Codex, OpenCode) keeps its session apart from Claude's,
   // which the tab would otherwise try to resume with `claude --resume`.
-  const provider = p.provider === "codex" || p.provider === "opencode" ? p.provider : null;
+  const provider = p.provider === "codex" || p.provider === "opencode" || p.provider === "antigravity" ? p.provider : null;
   const session: Partial<Tab> = {};
   if (provider) {
     if (typeof p.session_id === "string") session.agentSessionId = p.session_id;
@@ -28,7 +28,7 @@ export function tabPatchFor(tab: Tab, e: HookEvent): Partial<Tab> | null {
 
   switch (name) {
     case "SessionStart":
-      // A `codex` typed in a tab's shell makes it a Codex tab in terminal mode.
+      // A `codex` or `agy` typed in a tab's shell makes it an agent tab in terminal mode.
       if (provider && !tab.provider) Object.assign(session, { provider, claudeSessionId: null, transcriptPath: null });
       return { ...base, ...session, state: "waiting", pendingMessage: null };
     case "UserPromptSubmit": {

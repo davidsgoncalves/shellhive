@@ -50,9 +50,9 @@ import {
   type UpdateChannel,
 } from "./types";
 
-/** A tab whose terminal reopens its session when it wakes: Claude, or Codex in terminal mode. */
+/** A tab whose terminal reopens its session when it wakes: Claude, or Codex or Antigravity in terminal mode. */
 function resumable(t: Tab): boolean {
-  return !!t.claudeSessionId || (t.provider === "codex" && t.view !== "chat");
+  return !!t.claudeSessionId || ((t.provider === "codex" || t.provider === "antigravity") && t.view !== "chat");
 }
 
 const newId = () => crypto.randomUUID();
@@ -1314,8 +1314,8 @@ export function openSessionInGroup(groupId: string, open?: SessionKind): void {
 export function startSession(groupId: string, cwd: string, title: string, open: SessionKind = "terminal"): string {
   const s = useStore.getState();
   s.addFolder(cwd.split(/[\\/]/).filter(Boolean).pop() ?? cwd, cwd);
-  if (open === "codex" || open === "opencode" || open === "codex-terminal" || open === "opencode-terminal") {
-    const provider = open.startsWith("codex") ? "codex" : "opencode";
+  const provider = open.startsWith("codex") ? "codex" : open.startsWith("opencode") ? "opencode" : open.startsWith("antigravity") ? "antigravity" : null;
+  if (provider) {
     const chat = !open.endsWith("-terminal");
     const id = s.addTab(groupId, { cwd, title: PROVIDER_NAMES[provider], provider, chat });
     if (!chat) markPendingLaunch(id);

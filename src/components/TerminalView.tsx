@@ -102,7 +102,10 @@ export function TerminalView({
     // A Codex tab shown as its terminal reopens Codex there, as a new tab
     // asked for it or a restored one. OpenCode attaches once its server is up.
     const agentTab = !!tab.provider;
-    const openCodex = tab.provider === "codex" && tab.view !== "chat" && (takePendingResume(tab.id) || takePendingLaunch(tab.id));
+    const openCodex =
+      (tab.provider === "codex" || tab.provider === "antigravity") &&
+      tab.view !== "chat" &&
+      (takePendingResume(tab.id) || takePendingLaunch(tab.id));
     const fork = agentTab ? null : takePendingFork(tab.id);
     const resume = fork ?? (!agentTab && tab.claudeSessionId && takePendingResume(tab.id) ? tab.claudeSessionId : null);
     const prompt = resume || agentTab ? null : takePendingPrompt(tab.id);

@@ -14,22 +14,34 @@ function offered({ agentsOff, agentsFound }: Choice): Provider[] {
   return PROVIDERS.filter((p) => !agentsOff.includes(p) && (agentsFound === null || agentsFound.includes(p)));
 }
 
-/** The agents a new session, drone or flow step can use now: Claude, then the others offered. */
+/** Any agent a tab can run. */
+export type TabAgent = "claude" | Provider;
+
+/** Agents that also run drones, flow steps and worker bees; Antigravity runs only in tabs. */
+const isDroneAgent = (a: TabAgent): a is DroneAgent => a !== "antigravity";
+
+/** The agents a drone or flow step can use now: Claude, then the others offered. */
 export function availableAgents(): DroneAgent[] {
-  return ["claude", ...offered(useStore.getState())];
+  return ["claude" as const, ...offered(useStore.getState())].filter(isDroneAgent);
 }
 
 /** The same, following the settings and the checks as they change. */
 export function useAvailableAgents(): DroneAgent[] {
+  return useTabAgents().filter(isDroneAgent);
+}
+
+/** The agents a new tab can open with, following the settings and the checks. */
+export function useTabAgents(): TabAgent[] {
   const agentsOff = useStore((s) => s.agentsOff);
   const agentsFound = useStore((s) => s.agentsFound);
   return ["claude", ...offered({ agentsOff, agentsFound })];
 }
 
 /** The agent a kind of new session runs, or null for a plain terminal. */
-export function agentOfKind(kind: SessionKind): DroneAgent | null {
+export function agentOfKind(kind: SessionKind): TabAgent | null {
   if (kind === "terminal") return null;
   if (kind.startsWith("claude")) return "claude";
+  if (kind.startsWith("antigravity")) return "antigravity";
   return kind.startsWith("codex") ? "codex" : "opencode";
 }
 

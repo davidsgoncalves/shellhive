@@ -1,7 +1,8 @@
-import { useCallback, useState, type ChangeEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { searchPlaces, type Github, type Jira, type JiraIssue, type Outcome, type PullRequest, type Weather, type Welcome } from "./collect";
 import { useWelcome, type Place } from "./state";
+import { useStore } from "../../src/lib/store";
 
 const WEATHER: Record<number, [string, string]> = {
   0: ["☀️", "céu limpo"], 1: ["🌤️", "predomínio de sol"], 2: ["⛅", "parcialmente nublado"], 3: ["☁️", "nublado"],
@@ -340,71 +341,25 @@ function IssueList({ issues }: { issues: JiraIssue[] }) {
   );
 }
 
-const TOKENS_URL = "https://id.atlassian.com/manage-profile/security/api-tokens";
-
-/** E-mail and API token, checked against the site before they are kept. */
-function JiraConnect({ onCancel }: { onCancel?: () => void }) {
-  const refresh = useWelcome((s) => s.refresh);
-  const [form, setForm] = useState({ site: "", email: "", token: "" });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const field = (key: keyof typeof form) => ({
-    value: form[key],
-    onChange: (e: ChangeEvent<HTMLInputElement>) => setForm((f) => ({ ...f, [key]: e.target.value })),
-    onKeyDown: (e: KeyboardEvent) => e.key === "Enter" && void connect(),
-  });
-  const connect = async () => {
-    if (busy) return;
-    setBusy(true);
-    setError(null);
-    try {
-      await invoke("welcome_jira_connect", form);
-      await refresh();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setBusy(false);
-    }
-  };
+/** Jira is set up once, in the settings, for every plugin that reads it. */
+function JiraSetup() {
+  const openModal = useStore((s) => s.openModal);
   return (
-    <div className="welcome-picker">
-      <p className="welcome-empty">
-        Conecte o Jira Cloud para ver suas tarefas. O token fica só nesta máquina; crie um em{" "}
-        <button className="welcome-link inline" onClick={() => openLink(TOKENS_URL)}>
-          id.atlassian.com
-        </button>
-        .
-      </p>
-      <input placeholder="Site (empresa.atlassian.net)" {...field("site")} />
-      <input placeholder="E-mail da conta Atlassian" type="email" {...field("email")} />
-      <input placeholder="Token de API" type="password" autoComplete="off" {...field("token")} />
-      {error && <p className="error">{error}</p>}
-      <div className="welcome-actions">
-        <button className="ghost auto" disabled={busy} onClick={() => void connect()}>
-          {busy ? "Conectando…" : "Conectar"}
-        </button>
-        {onCancel && (
-          <button className="ghost auto" onClick={onCancel}>
-            Cancelar
-          </button>
-        )}
-      </div>
+    <div className="welcome-actions">
+      <button className="ghost auto" onClick={() => openModal({ kind: "settings", tab: "integracoes" })}>
+        Configurar em Integrações
+      </button>
     </div>
   );
 }
 
 function JiraSection({ jira }: { jira: Outcome<Jira> | null }) {
-  const refresh = useWelcome((s) => s.refresh);
-  const [editing, setEditing] = useState(false);
-  const disconnect = async () => {
-    await invoke("welcome_jira_disconnect").catch(() => {});
-    await refresh();
-  };
   if (!jira)
     return (
       <>
         <h3>Jira</h3>
-        <JiraConnect />
+        <p className="welcome-empty">Informe o site, o e-mail e o token do Jira Cloud para ver suas tarefas.</p>
+        <JiraSetup />
       </>
     );
   if ("error" in jira)
@@ -412,28 +367,14 @@ function JiraSection({ jira }: { jira: Outcome<Jira> | null }) {
       <>
         <h3>Jira</h3>
         <Failed outcome={jira} />
-        {editing ? (
-          <JiraConnect onCancel={() => setEditing(false)} />
-        ) : (
-          <div className="welcome-actions">
-            <button className="ghost auto" onClick={() => setEditing(true)}>
-              Conectar de novo
-            </button>
-            <button className="ghost auto" onClick={() => void disconnect()}>
-              Desconectar
-            </button>
-          </div>
-        )}
+        <JiraSetup />
       </>
     );
   const { account, open } = jira.value;
   return (
     <>
-      <h3>
+      <h3 title={`${account.email} em ${account.site}`}>
         Suas tarefas no Jira <span className="welcome-count">{open.length}</span>
-        <button className="ghost auto welcome-h3-action" title={`${account.email} em ${account.site}`} onClick={() => void disconnect()}>
-          Desconectar
-        </button>
       </h3>
       {open.length === 0 ? <p className="welcome-empty">Nenhuma tarefa aberta.</p> : <IssueList issues={open} />}
     </>

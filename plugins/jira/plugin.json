@@ -1,0 +1,5 @@
+{
+  "id": "jira",
+  "name": "Jira",
+  "description": "As issues de um projeto do Jira Cloud num painel da faixa, com busca por texto, chave ou JQL. Cada issue abre no lugar do terminal com descrição e comentários, e dali dá para mudar status, prioridade e responsável, comentar e começar a trabalhar: uma worktree com o nome da issue e uma aba com o agente que você escolher, já com a issue no prompt. Usa o site, o e-mail e o token de Configurações › Integrações."
+}

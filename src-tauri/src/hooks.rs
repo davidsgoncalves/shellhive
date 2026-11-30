@@ -410,6 +410,9 @@ fn handle(app: AppHandle, mut req: tiny_http::Request) {
         .filter(|v| !v.is_empty());
     let mut payload =
         serde_json::from_str(&body).unwrap_or_else(|_| serde_json::Value::String(body.clone()));
+    if provider.as_deref() == Some("antigravity") {
+        antigravity_payload(&mut payload);
+    }
     if let (Some(p), Some(obj)) = (provider, payload.as_object_mut()) {
         obj.entry("provider").or_insert(p.into());
     }
@@ -689,6 +692,133 @@ fn write_codex_scripts(
              exit $status\n"
         ),
     )
+}
+
+/// Hook entry point and launcher for Antigravity in a tab's terminal. Its
+/// hooks live in a plugin of their own, so they also run in Antigravity
+/// sessions elsewhere, where the hook does nothing. Antigravity reads a JSON
+/// answer from every hook; an empty object changes nothing.
+#[cfg(unix)]
+fn write_antigravity_scripts(
+    dir: &std::path::Path,
+    forward: &std::path::Path,
+) -> Result<(), String> {
+    let forward = shell_single_quote(&forward.to_string_lossy());
+    write_executable(
+        &dir.join("antigravity_hook.sh"),
+        format!(
+            "#!/bin/sh\n\
+             # Forwards an Antigravity hook to Shellhive, only inside a Shellhive tab.\n\
+             if [ -n \"${{SHELLHIVE_TAB_ID:-}}\" ]; then\n\
+             \x20 SHELLHIVE_PROVIDER=antigravity {forward}\n\
+             else\n\
+             \x20 cat >/dev/null\n\
+             fi\n\
+             echo '{{}}'\n"
+        ),
+    )?;
+    // Antigravity has no hook for its end, so the tab learns of it from here.
+    write_executable(
+        &dir.join("antigravity_run.sh"),
+        format!(
+            "#!/bin/sh\n\
+             # Runs agy in a Shellhive tab and tells the tab when it ends.\n\
+             trap : INT\n\
+             command agy \"$@\"\n\
+             status=$?\n\
+             printf '{{\"hook_event_name\":\"SessionEnd\"}}' | SHELLHIVE_PROVIDER=antigravity {forward}\n\
+             exit $status\n"
+        ),
+    )
+}
+
+/// The script a tab's `agy` runs through.
+pub fn antigravity_run_path() -> Option<PathBuf> {
+    Some(crate::paths::data_dir()?.join("antigravity_run.sh"))
+}
+
+/// Antigravity's hooks.json for the Shellhive plugin: each event runs the
+/// hook script, which tells the tab.
+fn antigravity_hooks(script: &str) -> serde_json::Value {
+    let handler = || serde_json::json!({ "type": "command", "command": shell_single_quote(script), "timeout": 10 });
+    serde_json::json!({ "shellhive": {
+        "SessionStart": [handler()],
+        "PreInvocation": [handler()],
+        "PostToolUse": [{ "matcher": "*", "hooks": [handler()] }],
+        "Stop": [handler()],
+    } })
+}
+
+/// Writes the Shellhive plugin into Antigravity's global plugins folder, for
+/// Antigravity sessions run in a tab's terminal. The user's own hooks and
+/// plugins stay as they are. Returns whether anything changed.
+#[tauri::command]
+pub fn antigravity_hooks_install() -> Result<bool, String> {
+    #[cfg(unix)]
+    {
+        let script = config_dir()?.join("antigravity_hook.sh");
+        let plugin = dirs::home_dir()
+            .ok_or("no home")?
+            .join(".gemini/config/plugins/shellhive");
+        let manifest = serde_json::json!({
+            "name": "shellhive",
+            "displayName": "Shellhive",
+            "version": "1.0.0",
+            "description": "Tells Shellhive what the agent is doing in its tab.",
+        });
+        let files = [
+            ("plugin.json", manifest),
+            ("hooks.json", antigravity_hooks(&script.to_string_lossy())),
+        ];
+        fs::create_dir_all(&plugin).map_err(|e| e.to_string())?;
+        let mut changed = false;
+        for (name, value) in files {
+            let path = plugin.join(name);
+            let text = serde_json::to_string_pretty(&value).map_err(|e| e.to_string())? + "\n";
+            if fs::read_to_string(&path).ok().as_deref() != Some(text.as_str()) {
+                fs::write(&path, text).map_err(|e| e.to_string())?;
+                changed = true;
+            }
+        }
+        Ok(changed)
+    }
+    #[cfg(not(unix))]
+    Err("o Antigravity no terminal ainda não funciona no Windows".into())
+}
+
+/// Antigravity's hook payload in the shape Claude's hooks have, which the
+/// rest of the app reads. Its own events map onto Claude's: the first model
+/// call of a turn is the prompt, a later one is more work in it.
+pub fn antigravity_payload(payload: &mut serde_json::Value) {
+    let Some(obj) = payload.as_object_mut() else {
+        return;
+    };
+    if obj.contains_key("hook_event_name") {
+        return;
+    }
+    let event = obj
+        .get("hookEventName")
+        .and_then(|e| e.as_str())
+        .unwrap_or("");
+    let first_call = obj.get("invocationNum").and_then(|n| n.as_i64()) == Some(0);
+    let name = match event {
+        "PreInvocation" if first_call => "UserPromptSubmit",
+        "PreInvocation" | "PostInvocation" => "PreToolUse",
+        other => other,
+    }
+    .to_string();
+    if let Some(id) = obj.get("conversationId").cloned() {
+        obj.insert("session_id".into(), id);
+    }
+    if name == "UserPromptSubmit" {
+        if let Some(prompt) = obj.get("lastUserInput").cloned() {
+            obj.insert("prompt".into(), prompt);
+        }
+    }
+    if let Some(tool) = obj.get("toolCall").and_then(|c| c.get("name")).cloned() {
+        obj.insert("tool_name".into(), tool);
+    }
+    obj.insert("hook_event_name".into(), name.into());
 }
 
 /// The script a tab's `codex` runs through.
@@ -1035,6 +1165,8 @@ pub fn write_scripts() -> Result<HookSetup, String> {
         &session_start_sh,
         &token_file,
     )?;
+    #[cfg(unix)]
+    write_antigravity_scripts(&dir, &forward_sh)?;
 
     Ok(HookSetup {
         hooks_json: hooks_json.to_string_lossy().to_string(),
@@ -1124,6 +1256,30 @@ mod tests {
             "abc"
         ));
         assert!(!request_allowed(None, None, Some("abc"), "abc"));
+    }
+
+    #[test]
+    fn antigravity_events_read_as_claude_hooks() {
+        let mut first = serde_json::json!({"hookEventName":"PreInvocation","invocationNum":0,"conversationId":"c1","lastUserInput":"oi"});
+        antigravity_payload(&mut first);
+        assert_eq!(first["hook_event_name"], "UserPromptSubmit");
+        assert_eq!(
+            (first["session_id"].as_str(), first["prompt"].as_str()),
+            (Some("c1"), Some("oi"))
+        );
+        let mut later = serde_json::json!({"hookEventName":"PreInvocation","invocationNum":2});
+        antigravity_payload(&mut later);
+        assert_eq!(later["hook_event_name"], "PreToolUse");
+        let mut tool =
+            serde_json::json!({"hookEventName":"PostToolUse","toolCall":{"name":"run_command"}});
+        antigravity_payload(&mut tool);
+        assert_eq!(
+            (tool["hook_event_name"].as_str(), tool["tool_name"].as_str()),
+            (Some("PostToolUse"), Some("run_command"))
+        );
+        let mut end = serde_json::json!({"hook_event_name":"SessionEnd"});
+        antigravity_payload(&mut end);
+        assert_eq!(end["hook_event_name"], "SessionEnd");
     }
 
     #[test]

@@ -215,7 +215,15 @@ const triggerOf = (flow: Flow) => {
 };
 
 /** Looks up the service triggers, answers webhooks and keeps the machine awake when asked. */
+/** Brings over the Jira login Bom dia used to keep in a file of its own. */
+async function importWelcomeJira(): Promise<void> {
+  const old = await invoke<{ site: string; email: string } | null>("jira_import_welcome").catch(() => null);
+  const { jiraSite, jiraEmail } = useStore.getState().integrations;
+  if (old && !jiraSite.trim() && !jiraEmail.trim()) useStore.getState().setIntegrations({ jiraSite: old.site, jiraEmail: old.email });
+}
+
 export function startIntegrations(): () => void {
+  void importWelcomeJira();
   const tick = () => {
     const now = Date.now();
     for (const flow of useStore.getState().flows) {

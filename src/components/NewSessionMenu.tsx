@@ -1,22 +1,24 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { openSessionInGroup, useStore } from "../lib/store";
 import type { SessionKind } from "../lib/types";
-import { useAvailableAgents } from "../lib/availability";
-import { ClaudeMark, CodexMark, OpencodeMark, TerminalMark } from "./ProviderMarks";
+import { useTabAgents } from "../lib/availability";
+import { AntigravityMark, ClaudeMark, CodexMark, OpencodeMark, TerminalMark } from "./ProviderMarks";
 
-type Agent = "claude" | "codex" | "opencode";
+type Agent = "claude" | "codex" | "opencode" | "antigravity";
 type Style = "chat" | "terminal";
 
 const ALL_AGENTS: { id: Agent; name: string; mark: () => React.ReactNode }[] = [
   { id: "claude", name: "Claude", mark: ClaudeMark },
   { id: "codex", name: "Codex", mark: CodexMark },
   { id: "opencode", name: "OpenCode", mark: OpencodeMark },
+  { id: "antigravity", name: "Antigravity", mark: AntigravityMark },
 ];
 
 const KINDS: Record<Agent, Record<Style, SessionKind>> = {
   claude: { chat: "claude-chat", terminal: "claude-terminal" },
   codex: { chat: "codex", terminal: "codex-terminal" },
   opencode: { chat: "opencode", terminal: "opencode-terminal" },
+  antigravity: { chat: "antigravity", terminal: "antigravity-terminal" },
 };
 
 function split(kind: SessionKind): [Agent, Style] | null {
@@ -61,7 +63,7 @@ export function NewSessionMenu() {
   const steps = useRef<(HTMLDivElement | null)[]>([]);
   const [height, setHeight] = useState<number>();
   // Only the agents that work here and were not hidden in the settings.
-  const available = useAvailableAgents();
+  const available = useTabAgents();
   const AGENTS = ALL_AGENTS.filter((a) => available.includes(a.id));
 
   const preferred = group?.launch?.open ?? "terminal";

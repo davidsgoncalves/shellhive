@@ -104,8 +104,9 @@ function stopAgent(tabId: string): void {
 }
 
 /**
- * Whether the app runs the tab's agent process: Codex's app-server only for
- * its chat (in the terminal Codex runs on its own), OpenCode's server in both
+ * Whether the app runs the tab's agent process: Codex's app-server and
+ * Antigravity's ACP server only for their chat (in the terminal each runs on
+ * its own), OpenCode's server in both
  * modes (its terminal interface attaches to it).
  */
 function needsProcess(t: Tab): boolean {
@@ -193,6 +194,14 @@ export function codexLine(tab: Tab): string {
   return `${args.join(" ")}\r`;
 }
 
+/** The line that opens Antigravity in a tab's terminal, resuming its conversation when it has one. */
+export function agyLine(tab: Tab): string {
+  const args = ["agy"];
+  if (tab.agentSessionId && SAFE_ARG.test(tab.agentSessionId)) args.push("--conversation", tab.agentSessionId);
+  if (tab.agentModel && SAFE_ARG.test(tab.agentModel)) args.push("--model", tab.agentModel);
+  return `${args.join(" ")}\r`;
+}
+
 /** Types into the tab's terminal, waiting for it to exist when the tab is new. */
 async function typeInTerminal(tabId: string, data: string): Promise<void> {
   for (let i = 0; i < 50; i++) {
@@ -215,6 +224,10 @@ export async function openAgentTerminal(tab: Tab): Promise<void> {
       // Codex reports to the tab through its hooks; it asks once to trust them.
       await invoke("codex_hooks_install");
       await typeInTerminal(tab.id, codexLine(tab));
+    } else if (tab.provider === "antigravity") {
+      // Antigravity reports to the tab through the hooks of a Shellhive plugin.
+      await invoke("antigravity_hooks_install");
+      await typeInTerminal(tab.id, agyLine(tab));
     } else if (tab.provider === "opencode") {
       const line = await invoke<string>("opencode_attach_line", { tabId: tab.id });
       attached.add(tab.id);
@@ -227,7 +240,7 @@ export async function openAgentTerminal(tab: Tab): Promise<void> {
 
 /**
  * Switches an agent tab between its chat and its own terminal interface.
- * Codex runs one of the two at a time, resuming the same session; OpenCode
+ * Codex and Antigravity run one of the two at a time, resuming the same session; OpenCode
  * keeps one server and only attaches or detaches its interface.
  */
 export async function setAgentView(tabId: string, view: "chat" | "terminal"): Promise<void> {
@@ -236,14 +249,14 @@ export async function setAgentView(tabId: string, view: "chat" | "terminal"): Pr
   if (!tab?.provider || (tab.view === "chat") === (view === "chat")) return;
   if (view === "terminal") {
     store.patchTab(tabId, { view: undefined });
-    if (tab.provider === "codex") await shellReturns(tabId, 8000);
+    if (tab.provider === "codex" || tab.provider === "antigravity") await shellReturns(tabId, 8000);
     const now = useStore.getState().tabs.find((t) => t.id === tabId);
     if (now) await openAgentTerminal(now);
     return;
   }
-  if (tab.provider === "codex") {
+  if (tab.provider === "codex" || tab.provider === "antigravity") {
     if (tab.state !== "shell" && tab.state !== "dormant") {
-      await sendMessage(tabId, "/quit");
+      await sendMessage(tabId, tab.provider === "codex" ? "/quit" : "/exit");
       await shellReturns(tabId, 8000);
     }
   } else if (attached.delete(tabId)) {

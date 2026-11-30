@@ -1,4 +1,5 @@
 mod agent_sessions;
+mod antigravity;
 mod bees;
 mod chat;
 mod codex;
@@ -40,6 +41,7 @@ pub fn run() {
         .manage(pty::PtyState::default())
         .manage(permissions::Permissions::default())
         .manage(codex::CodexSessions::default())
+        .manage(antigravity::AntigravitySessions::default())
         .manage(opencode::OpencodeSessions::default())
         .manage(plugins::editor::Editors::default())
         .setup(|app| {
@@ -81,6 +83,11 @@ pub fn run() {
             chat::chat_save_image,
             chat::chat_media,
             hooks::codex_hooks_install,
+            hooks::antigravity_hooks_install,
+            antigravity::antigravity_start,
+            antigravity::antigravity_send,
+            antigravity::antigravity_interrupt,
+            antigravity::antigravity_stop,
             codex::codex_start,
             codex::codex_send,
             codex::codex_interrupt,
@@ -155,8 +162,8 @@ pub fn run() {
             plugins::welcome::welcome_day,
             plugins::welcome::welcome_github,
             plugins::welcome_jira::welcome_jira,
-            plugins::welcome_jira::welcome_jira_connect,
-            plugins::welcome_jira::welcome_jira_disconnect,
+            plugins::welcome_jira::jira_import_welcome,
+            plugins::jira::jira_call,
             plugins::local::local_plugins,
             plugins::local::local_plugins_folder,
             plugins::local::local_plugin_approve,

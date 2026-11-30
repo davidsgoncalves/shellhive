@@ -1,5 +1,18 @@
 [
   {
+    "version": "3.0.0-alpha.13",
+    "date": "2026-11-30",
+    "items": [
+      "Antigravity, o agente do Google que substituiu o Gemini CLI, ao lado de Claude, Codex e OpenCode, em chat ou no terminal. As aprovações caem na Fila, a bolinha de estado acompanha o trabalho e as ferramentas dos plugins do Shellhive funcionam no chat. Chat e terminal continuam a mesma conversa. Por enquanto ele roda só em abas, fora das worker bees, dos fluxos e da Colônia.",
+      "No terminal, o Antigravity avisa a aba pelo plugin Shellhive, que o app instala em ~/.gemini/config/plugins/ na primeira vez. Os seus hooks e plugins do Antigravity continuam como estão. Ali a aba não mostra quando ele espera uma aprovação, porque o Antigravity não avisa esse momento.",
+      "Plugin oficial do Jira: um ícone na faixa da esquerda lista as issues do projeto que você escolher, começando pelas suas abertas. A busca aceita texto dentro do projeto, ou uma chave (VK-12) ou JQL em qualquer projeto.",
+      "Clicar numa issue abre a descrição e os comentários no lugar do terminal. Dali dá para mudar o status, a prioridade e o responsável, e comentar.",
+      "Começar a trabalhar cria uma worktree com o nome da issue e abre uma aba nela com o agente que você escolher, já com a issue no prompt. Fechar essa aba oferece arquivar ou apagar a worktree.",
+      "O Jira agora é configurado uma vez só, em Configurações › Integrações, e vale para o plugin Jira, o Bom dia e os fluxos. Quem tinha conectado pelo Bom dia não precisa fazer nada: o login é trazido sozinho.",
+      "Bom dia: as worktrees de um mesmo repositório não repetem mais os commits, que aparecem uma vez com o nome do repositório."
+    ]
+  },
+  {
     "version": "3.0.0-alpha.12",
     "date": "2026-11-24",
     "items": [
