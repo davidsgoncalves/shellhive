@@ -168,11 +168,33 @@ fn check_opencode() -> Check {
     }
 }
 
-/// Claude Code, the GitHub CLI, Codex and OpenCode, each installed and signed in.
+fn check_antigravity() -> Check {
+    let check = |ok, detail: String, fix: Option<&str>| Check {
+        id: "antigravity",
+        label: "Antigravity",
+        ok,
+        detail,
+        fix: fix.map(str::to_string),
+    };
+    const INSTALL: &str = "brew install --cask antigravity-cli";
+    match run("agy", &["--version"]) {
+        Some((true, out)) => check(true, format!("Instalado ({}).", out.trim()), None),
+        Some((false, _)) => check(false, "Instalado, mas não abre.".into(), Some(INSTALL)),
+        None => check(false, "Não encontrado no PATH.".into(), Some(INSTALL)),
+    }
+}
+
+/// Claude Code, the GitHub CLI, Codex, OpenCode and Antigravity, each installed and signed in.
 #[tauri::command]
 pub async fn connections_check() -> Vec<Check> {
     tauri::async_runtime::spawn_blocking(|| {
-        vec![check_claude(), check_gh(), check_codex(), check_opencode()]
+        vec![
+            check_claude(),
+            check_gh(),
+            check_codex(),
+            check_opencode(),
+            check_antigravity(),
+        ]
     })
     .await
     .unwrap_or_default()

@@ -1,4 +1,5 @@
 mod agent_sessions;
+mod antigravity;
 mod bees;
 mod chat;
 mod codex;
@@ -40,6 +41,7 @@ pub fn run() {
         .manage(pty::PtyState::default())
         .manage(permissions::Permissions::default())
         .manage(codex::CodexSessions::default())
+        .manage(antigravity::AntigravitySessions::default())
         .manage(opencode::OpencodeSessions::default())
         .manage(plugins::editor::Editors::default())
         .setup(|app| {
@@ -81,6 +83,11 @@ pub fn run() {
             chat::chat_save_image,
             chat::chat_media,
             hooks::codex_hooks_install,
+            hooks::antigravity_hooks_install,
+            antigravity::antigravity_start,
+            antigravity::antigravity_send,
+            antigravity::antigravity_interrupt,
+            antigravity::antigravity_stop,
             codex::codex_start,
             codex::codex_send,
             codex::codex_interrupt,

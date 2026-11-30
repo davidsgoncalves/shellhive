@@ -20,8 +20,8 @@ export interface Tab {
   /** Shown as a chat over its terminal; the session keeps running there. */
   view?: "chat";
   /** The agent this tab runs when it is not Claude. */
-  provider?: "codex" | "opencode";
-  /** Session of that agent (a Codex thread, an OpenCode session), resumed when the tab wakes. */
+  provider?: "codex" | "opencode" | "antigravity";
+  /** Session of that agent (a Codex thread, an OpenCode session, an Antigravity conversation), resumed when the tab wakes. */
   agentSessionId?: string;
   agentModel?: string;
   /** Topics attached to the tab; its Claude keeps them. */
@@ -81,7 +81,9 @@ export type SessionKind =
   | "codex"
   | "codex-terminal"
   | "opencode"
-  | "opencode-terminal";
+  | "opencode-terminal"
+  | "antigravity"
+  | "antigravity-terminal";
 
 export interface GroupLaunch {
   /** What the group's new tabs open as when not picked from the + menu. */
@@ -554,7 +556,7 @@ export interface SessionInfo {
   git_branch: string | null;
   titles: SessionTitles;
   /** The agent that ran it; none for Claude. */
-  provider?: "codex" | "opencode" | null;
+  provider?: "codex" | "opencode" | "antigravity" | null;
 }
 
 export interface SessionMatch {

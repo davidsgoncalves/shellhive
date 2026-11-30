@@ -4,15 +4,14 @@ import { Modal } from "../../src/components/Modal";
 import { useStore } from "../../src/lib/store";
 import { markPendingPrompt } from "../../src/lib/restored";
 import { agentCommand, type Provider } from "../../src/lib/providers";
-import { useAvailableAgents } from "../../src/lib/availability";
-import type { DroneAgent } from "../../src/lib/types";
+import { useTabAgents, type TabAgent } from "../../src/lib/availability";
 import { api as git, baseName } from "../git/api";
 import { useGit } from "../git/state";
 import { toText } from "./adf";
 import { errorText, type IssueDetail } from "./api";
 import { useJira } from "./state";
 
-const AGENT_NAMES: Record<DroneAgent, string> = { claude: "Claude", codex: "Codex", opencode: "OpenCode" };
+const AGENT_NAMES: Record<TabAgent, string> = { claude: "Claude", codex: "Codex", opencode: "OpenCode", antigravity: "Antigravity" };
 
 /** `VK25-123 Ajusta o saque` becomes `vk25-123-ajusta-o-saque`. */
 export function branchName(key: string, summary: string): string {
@@ -69,13 +68,13 @@ async function tabRepos(tabId: string | null): Promise<string[]> {
 
 /** Creates a worktree named after the issue and opens a tab in it with the chosen agent. */
 export function StartWorkDialog({ issue, tabId, onClose }: { issue: IssueDetail; tabId: string; onClose: () => void }) {
-  const agents = useAvailableAgents();
+  const agents = useTabAgents();
   const [name, setName] = useState(branchName(issue.key, issue.summary));
   const [base, setBase] = useState("");
   const [repos, setRepos] = useState<string[] | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
   const [extra, setExtra] = useState("");
-  const [agent, setAgent] = useState<DroneAgent>("claude");
+  const [agent, setAgent] = useState<TabAgent>("claude");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

@@ -31,6 +31,15 @@ export function OpencodeMark() {
   );
 }
 
+/** Antigravity's mark: an arrow rising off a line. */
+export function AntigravityMark() {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" className="mark-codex" aria-hidden>
+      <path d="M12 16V4M7 9l5-5 5 5M5 20h14" />
+    </svg>
+  );
+}
+
 /** A plain shell: a prompt sign. */
 export function TerminalMark() {
   return (
