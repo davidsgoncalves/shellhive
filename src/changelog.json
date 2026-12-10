@@ -1,5 +1,21 @@
 [
   {
+    "version": "3.0.0",
+    "date": "2026-12-10",
+    "items": [
+      "Modo chat: uma aba de agente pode aparecer como conversa, com respostas formatadas, passos recolhidos, anexo de imagem e escolha de modelo. \"Terminal\" volta para a mesma sessão sem reiniciar nada.",
+      "Codex, OpenCode e Antigravity ao lado do Claude, em chat ou no terminal, com a mesma Fila de aprovações e a mesma bolinha de estado. Só aparecem os agentes instalados no seu computador, e o uso de cada um fica em anéis no pé da barra da esquerda.",
+      "Colônia: uma equipe de agentes numa tela própria. Você conversa com a Rainha, que cria os zangões e distribui o trabalho.",
+      "Fluxos: um canvas que liga um gatilho (manual, horário, evento do Shellhive, GitHub, Jira, Slack ou webhook local) a agentes de IA, worker bees, condições e aprovações. As worker bees agendadas viraram fluxos com o mesmo horário.",
+      "Worker bees cuidam da tarefa até o fim: dormem enquanto esperam um CI ou um review, continuam na mesma sessão e avisam quando param com uma pergunta. No máximo duas rodam ao mesmo tempo, e plugins locais também podem trazer as suas.",
+      "Tópicos: a memória de um assunto que dura dias. Ligue um tópico a uma aba e o Claude dela vai salvando decisões e próximos passos; outro chat ligado ao mesmo tópico continua de onde parou.",
+      "Plugins oficiais: Git (diff, stage por linha, commit, conflitos lado a lado, desfazer turno e worktrees), Calendário (eventos com prioridade e notificações) e Jira (issues do projeto, edição no lugar do terminal e worktree para começar o trabalho).",
+      "Configurações divididas em páginas. Integrações guarda os tokens do GitHub, do Jira e do Slack no cofre do sistema, e o Jira vale para o plugin, o Bom dia e os fluxos.",
+      "Temas novos Sóbrio e Sóbrio Claro. Os temas antigos passam para o Glow.",
+      "Segurança: o servidor local de hooks e MCP exige um token novo a cada abertura do app e recusa chamadas vindas do navegador."
+    ]
+  },
+  {
     "version": "3.0.0-alpha.13",
     "date": "2026-11-30",
     "items": [
